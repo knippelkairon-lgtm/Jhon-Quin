@@ -4,7 +4,7 @@ import { db } from "@/lib/server/supabase-admin";
 
 const MAX = 6, JANELA_MIN = 15;
 
-export async function POST(req: Request) {
+async function tratar(req: Request) {
   if (!mesmaOrigem(req)) return NextResponse.json({ erro: "Origem inválida" }, { status: 403 });
   const ip = ipDe(req);
   const sb = db();
@@ -27,4 +27,12 @@ export async function POST(req: Request) {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(COOKIE, t.valor, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/", maxAge: t.maxAge });
   return res;
+}
+
+export async function POST(req: Request) {
+  try { return await tratar(req); }
+  catch (e) {
+    console.error("login:", (e as Error).message);
+    return NextResponse.json({ erro: "Servidor sem configuração. Confira as variáveis na Vercel e faça um Redeploy." }, { status: 500 });
+  }
 }
