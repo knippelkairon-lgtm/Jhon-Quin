@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import Topbar from "@/components/Topbar";
 import ItensAdmin from "@/components/ItensAdmin";
 
 type Servico = { id: string; nome: string; preco: number; duracao: string; ativo: boolean; ordem: number };
 type Cfg = { id: string; dia_semana: number; hora: string; ativo: boolean };
 type Ag = { id: string; data: string; hora: string; nome: string; telefone: string; status: string; servicos: { nome: string } | null };
 const dias = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-const inp = "rounded-lg border border-[#d4af37]/40 bg-[#1d1d1d] p-2 text-sm";
-const bt = "rounded-lg border border-[#d4af37]/50 px-3 py-1 text-sm text-[#e9c765] hover:bg-[#242424]";
+const inp = "field !py-2 !text-sm";
+const bt = "ghost";
 
 function Login({ onOk }: { onOk: () => void }) {
   const [email, setEmail] = useState(""); const [senha, setSenha] = useState(""); const [erro, setErro] = useState("");
@@ -17,13 +18,13 @@ function Login({ onOk }: { onOk: () => void }) {
     if (error) setErro("E-mail ou senha incorretos."); else onOk();
   }
   return (
-    <main className="mx-auto grid max-w-sm gap-3 px-5 py-20">
-      <h1 className="text-2xl text-[#e9c765]">Painel</h1>
+    <><Topbar /><main className="mx-auto grid max-w-sm gap-3 px-5 py-24">
+      <p className="eyebrow">Área restrita</p><h1 className="title" style={{fontSize:40}}>Painel do <em>Alexandre</em></h1>
       <input className={inp} placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
       <input className={inp} type="password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
-      <button onClick={entrar} className="rounded-lg bg-[#d4af37] p-2 font-semibold text-black">Entrar</button>
+      <button onClick={entrar} className="pill">Entrar</button>
       {erro && <p className="text-sm text-red-400">{erro}</p>}
-    </main>
+    </main></>
   );
 }
 
@@ -36,7 +37,7 @@ function Agendamentos() {
     <div className="grid gap-2">
       {rows.length === 0 && <p className="text-sm text-[#9c9479]">Nenhum agendamento ainda.</p>}
       {rows.map((a) => (
-        <div key={a.id} className={`flex items-center justify-between rounded-lg border border-[#d4af37]/25 bg-[#1d1d1d] p-3 text-sm ${a.status === "cancelado" ? "opacity-40" : ""}`}>
+        <div key={a.id} className={`card flex items-center justify-between p-4 text-sm ${a.status === "cancelado" ? "opacity-40" : ""}`}>
           <span>{a.data.split("-").reverse().join("/")} {a.hora} · {a.nome} · {a.telefone}<span className="block text-xs text-[#9c9479]">{a.servicos?.nome} · {a.status}</span></span>
           {a.status !== "cancelado" && <button className={bt} onClick={() => cancelar(a.id)}>Cancelar</button>}
         </div>
@@ -60,7 +61,7 @@ function Servicos() {
   return (
     <div className="grid gap-2">
       {rows.map((s) => (
-        <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#d4af37]/25 bg-[#1d1d1d] p-2">
+        <div key={s.id} className="card flex flex-wrap items-center gap-2 p-3">
           <input className={`${inp} flex-1 min-w-48`} value={s.nome} onChange={(e) => set(s.id, { nome: e.target.value })} />
           <input className={`${inp} w-24`} value={s.preco} onChange={(e) => set(s.id, { preco: e.target.value as unknown as number })} />
           <input className={`${inp} w-28`} value={s.duracao} onChange={(e) => set(s.id, { duracao: e.target.value })} />
@@ -96,7 +97,7 @@ function Horarios() {
           <div className="mb-1 flex items-center gap-2 text-sm text-[#cfc6ad]">{nome}<button className={bt} onClick={() => add(d)}>+ adicionar {novo || "horário"}</button></div>
           <div className="flex flex-wrap gap-2">
             {rows.filter((r) => r.dia_semana === d).map((c) => (
-              <button key={c.id} onClick={() => alternar(c)} className={`rounded-lg border px-3 py-1 text-sm ${c.ativo ? "border-[#e9c765] bg-[#d4af37] text-black" : "border-white/15 text-white/30 line-through"}`}>{c.hora}</button>
+              <button key={c.id} onClick={() => alternar(c)} className={`chip !py-1 !px-3 !text-sm ${c.ativo ? "chip-on" : "chip-off"}`}>{c.hora}</button>
             ))}
             {rows.filter((r) => r.dia_semana === d).length === 0 && <span className="text-xs text-[#9c9479]">fechado</span>}
           </div>
@@ -112,13 +113,13 @@ export default function Admin() {
   useEffect(() => { supabase.auth.getSession().then(({ data }) => setLogado(!!data.session)); }, []);
   if (logado === null) return null;
   if (!logado) return <Login onOk={() => setLogado(true)} />;
-  const tab = (k: typeof aba, t: string) => <button onClick={() => setAba(k)} className={`rounded-lg border px-4 py-2 text-sm ${aba === k ? "border-[#e9c765] bg-[#d4af37] text-black" : "border-[#d4af37]/40 text-[#e9c765]"}`}>{t}</button>;
+  const tab = (k: typeof aba, t: string) => <button onClick={() => setAba(k)} className={`chip ${aba === k ? "chip-on" : ""}`}>{t}</button>;
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
-      <div className="flex items-center justify-between"><h1 className="text-2xl text-[#e9c765]">Painel</h1>
+    <><Topbar /><main className="wrap pb-24 pt-12">
+      <div className="flex items-center justify-between"><h1 className="title" style={{fontSize:40}}>Painel do <em>Alexandre</em></h1>
         <button className={bt} onClick={async () => { await supabase.auth.signOut(); setLogado(false); }}>Sair</button></div>
       <div className="my-5 flex flex-wrap gap-2">{tab("ag", "Agendamentos")}{tab("sv", "Serviços")}{tab("hr", "Horários")}{tab("rp", "Roupas")}{tab("pd", "Produtos")}</div>
       {aba === "ag" && <Agendamentos />}{aba === "sv" && <Servicos />}{aba === "hr" && <Horarios />}{aba === "rp" && <ItensAdmin tipo="roupa" />}{aba === "pd" && <ItensAdmin tipo="produto" />}
-    </main>
+    </main></>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Topbar from "@/components/Topbar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -60,51 +61,61 @@ export default function Agendar() {
     setMsg(`Agendamento confirmado: ${sel.nome}, ${data.toLocaleDateString("pt-BR")} às ${hora}.`);
   }
 
-  const btn = (ativo: boolean, off = false) =>
-    `rounded-lg border px-4 py-2 text-sm transition ${off ? "cursor-not-allowed border-white/10 text-white/25 line-through" : ativo ? "border-[#e9c765] bg-[#d4af37] text-black" : "border-[#d4af37]/40 text-[#e9c765] hover:border-[#e9c765]"}`;
+  const Passo = ({ n, t }: { n: string; t: string }) => (<h2 className="mb-4 mt-12 flex items-baseline gap-3"><span className="serif text-[#d9b36c] text-xl">{n}</span><span className="eyebrow">{t}</span></h2>);
 
-  if (msg) return (<main className="mx-auto max-w-2xl px-5 py-16 text-center"><h1 className="text-2xl text-[#e9c765]">Tudo certo!</h1><p className="mt-4 text-[#cfc6ad]">{msg}</p><Link href="/" className="mt-6 inline-block underline">Voltar ao início</Link></main>);
+  if (msg) return (
+    <><Topbar /><main className="wrap py-28 text-center">
+      <p className="serif text-[#d9b36c] text-2xl">✦</p>
+      <h1 className="title mt-4">Tudo <em>certo</em></h1>
+      <p className="mx-auto mt-5 max-w-md text-[#a89f89]">{msg}</p>
+      <Link href="/" className="pill mt-10">Voltar ao início</Link>
+    </main></>
+  );
 
   return (
-    <main className="mx-auto max-w-2xl px-5 py-8">
-      <Link href="/" className="text-sm text-[#cfc6ad] underline">← Início</Link>
-      <h1 className="mt-4 text-2xl text-[#e9c765]">Agendar corte</h1>
+    <><Topbar /><main className="wrap pb-24 pt-14">
+      <p className="eyebrow">Barbearia</p>
+      <h1 className="title mt-3">Agende seu <em>horário</em></h1>
 
-      <h2 className="mb-2 mt-6 text-[#cfc6ad]">1. Serviço</h2>
-      <div className="grid gap-2">
+      <Passo n="01" t="Serviço" />
+      <div className="grid gap-3 sm:grid-cols-2">
         {servicos.map((s) => (
-          <button key={s.id} onClick={() => setServico(s.id)} className={`flex justify-between rounded-lg border p-3 text-left text-sm ${servico === s.id ? "border-[#e9c765] bg-[#242424]" : "border-[#d4af37]/25 bg-[#1d1d1d]"}`}>
-            <span>{s.nome}<span className="block text-xs text-[#9c9479]">{s.duracao}</span></span>
-            <span className="text-[#e9c765]">R$ {Number(s.preco).toFixed(2).replace(".", ",")}</span>
+          <button key={s.id} onClick={() => setServico(s.id)} className={`card p-5 text-left ${servico === s.id ? "card-on" : ""}`}>
+            <span className="block text-[15px] font-normal leading-snug">{s.nome}</span>
+            <span className="mt-3 flex items-end justify-between">
+              <span className="text-xs text-[#a89f89]">{s.duracao}</span>
+              <span className="serif text-xl text-[#f3dca4]">R$ {Number(s.preco).toFixed(2).replace(".", ",")}</span>
+            </span>
           </button>
         ))}
       </div>
 
-      <h2 className="mb-2 mt-6 text-[#cfc6ad]">2. Dia</h2>
+      <Passo n="02" t="Dia" />
       <div className="flex flex-wrap gap-2">
         {dias.map((d) => (
-          <button key={iso(d)} onClick={() => setData(d)} className={btn(data ? iso(data) === iso(d) : false)}>
+          <button key={iso(d)} onClick={() => setData(d)} className={`chip ${data && iso(data) === iso(d) ? "chip-on" : ""}`}>
             {nomesDia[d.getDay()]} {String(d.getDate()).padStart(2, "0")}/{String(d.getMonth() + 1).padStart(2, "0")}
           </button>
         ))}
       </div>
 
       {data && (<>
-        <h2 className="mb-2 mt-6 text-[#cfc6ad]">3. Horário</h2>
+        <Passo n="03" t="Horário" />
         <div className="flex flex-wrap gap-2">
+          {horas.length === 0 && <p className="text-sm text-[#a89f89]">Sem horários livres neste dia.</p>}
           {horas.map((h) => { const off = ocupados.includes(h); return (
-            <button key={h} disabled={off} onClick={() => setHora(h)} className={btn(hora === h, off)}>{h}</button>); })}
+            <button key={h} disabled={off} onClick={() => setHora(h)} className={`chip ${hora === h ? "chip-on" : ""} ${off ? "chip-off" : ""}`}>{h}</button>); })}
         </div>
       </>)}
 
-      <h2 className="mb-2 mt-6 text-[#cfc6ad]">4. Seus dados</h2>
-      <div className="grid gap-3">
-        <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome e sobrenome" className="rounded-lg border border-[#d4af37]/40 bg-[#1d1d1d] p-3" />
-        <input value={tel} onChange={(e) => setTel(e.target.value)} placeholder="(DD) 00000-0000" className="rounded-lg border border-[#d4af37]/40 bg-[#1d1d1d] p-3" />
+      <Passo n={data ? "04" : "03"} t="Seus dados" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome e sobrenome" className="field" />
+        <input value={tel} onChange={(e) => setTel(e.target.value)} placeholder="(DD) 00000-0000" className="field" />
       </div>
 
-      <button disabled={!pronto} onClick={agendar} className="mt-6 w-full rounded-lg bg-[#d4af37] p-3 font-semibold text-black disabled:opacity-40">{enviando ? "Agendando..." : "Agendar"}</button>
+      <button disabled={!pronto} onClick={agendar} className="pill mt-10 w-full sm:w-auto">{enviando ? "Agendando..." : "Confirmar agendamento"}</button>
       {erro && <p className="mt-4 text-sm text-red-400">{erro}</p>}
-    </main>
+    </main></>
   );
 }

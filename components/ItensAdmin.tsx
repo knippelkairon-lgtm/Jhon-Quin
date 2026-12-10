@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
 type Item = { id: string; nome: string; categoria: string; descricao: string; modo_uso: string; preco: number; estoque: number; foto_url: string | null; ativo: boolean };
-const inp = "rounded-lg border border-[#d4af37]/40 bg-[#1d1d1d] p-2 text-sm";
-const bt = "rounded-lg border border-[#d4af37]/50 px-3 py-1 text-sm text-[#e9c765] hover:bg-[#242424]";
+const inp = "field !py-2 !text-sm";
+const bt = "ghost";
 const vazio = { nome: "", categoria: "", descricao: "", modo_uso: "", preco: "", estoque: "0" };
 
 export default function ItensAdmin({ tipo }: { tipo: "roupa" | "produto" }) {
@@ -41,7 +41,7 @@ export default function ItensAdmin({ tipo }: { tipo: "roupa" | "produto" }) {
 
   return (
     <div className="grid gap-4">
-      <div className="grid gap-2 rounded-lg border border-[#d4af37]/25 bg-[#1d1d1d] p-3">
+      <div className="grid gap-2 card p-4">
         <p className="text-sm text-[#e9c765]">Novo item</p>
         <div className="flex flex-wrap gap-2">
           <input className={`${inp} flex-1 min-w-48`} placeholder="Nome" value={n.nome} onChange={(e) => setN({ ...n, nome: e.target.value })} />
@@ -60,7 +60,7 @@ export default function ItensAdmin({ tipo }: { tipo: "roupa" | "produto" }) {
 
       {aviso && rows.length > 0 && <p className="text-sm text-[#cfc6ad]">{aviso}</p>}
       {rows.map((i) => (
-        <div key={i.id} className="grid gap-2 rounded-lg border border-[#d4af37]/25 bg-[#1d1d1d] p-3">
+        <div key={i.id} className="grid gap-2 card p-4">
           <div className="flex flex-wrap items-center gap-2">
             {i.foto_url && <img src={i.foto_url} alt="" className="h-14 w-14 rounded object-cover" />}
             <input className={`${inp} flex-1 min-w-40`} value={i.nome} onChange={(e) => set(i.id, { nome: e.target.value })} />

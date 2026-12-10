@@ -5,5 +5,14 @@ export const metadata: Metadata = {
   description: "Barbearia, moda masculina e produtos para cabelo e barba.",
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (<html lang="pt-BR"><body>{children}</body></html>);
+  return (
+    <html lang="pt-BR">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
 }
