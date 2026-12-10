@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import ItensAdmin from "@/components/ItensAdmin";
 
 type Servico = { id: string; nome: string; preco: number; duracao: string; ativo: boolean; ordem: number };
 type Cfg = { id: string; dia_semana: number; hora: string; ativo: boolean };
@@ -107,7 +108,7 @@ function Horarios() {
 
 export default function Admin() {
   const [logado, setLogado] = useState<boolean | null>(null);
-  const [aba, setAba] = useState<"ag" | "sv" | "hr">("ag");
+  const [aba, setAba] = useState<"ag" | "sv" | "hr" | "rp" | "pd">("ag");
   useEffect(() => { supabase.auth.getSession().then(({ data }) => setLogado(!!data.session)); }, []);
   if (logado === null) return null;
   if (!logado) return <Login onOk={() => setLogado(true)} />;
@@ -116,8 +117,8 @@ export default function Admin() {
     <main className="mx-auto max-w-3xl px-5 py-8">
       <div className="flex items-center justify-between"><h1 className="text-2xl text-[#e9c765]">Painel</h1>
         <button className={bt} onClick={async () => { await supabase.auth.signOut(); setLogado(false); }}>Sair</button></div>
-      <div className="my-5 flex gap-2">{tab("ag", "Agendamentos")}{tab("sv", "Serviços")}{tab("hr", "Horários")}</div>
-      {aba === "ag" && <Agendamentos />}{aba === "sv" && <Servicos />}{aba === "hr" && <Horarios />}
+      <div className="my-5 flex flex-wrap gap-2">{tab("ag", "Agendamentos")}{tab("sv", "Serviços")}{tab("hr", "Horários")}{tab("rp", "Roupas")}{tab("pd", "Produtos")}</div>
+      {aba === "ag" && <Agendamentos />}{aba === "sv" && <Servicos />}{aba === "hr" && <Horarios />}{aba === "rp" && <ItensAdmin tipo="roupa" />}{aba === "pd" && <ItensAdmin tipo="produto" />}
     </main>
   );
 }

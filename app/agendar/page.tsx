@@ -27,6 +27,8 @@ export default function Agendar() {
   }, []);
 
   const [dias, setDias] = useState<Date[]>([]);
+  const [agora, setAgora] = useState<Date | null>(null);
+  useEffect(() => { setAgora(new Date()); }, [data]);
   useEffect(() => {
     const out: Date[] = [];
     const base = new Date();
@@ -43,7 +45,9 @@ export default function Agendar() {
     supabase.rpc("horarios_ocupados", { d: iso(data) }).then(({ data: r }) => setOcupados(((r as { hora: string }[]) ?? []).map((x) => x.hora)));
   }, [data]);
 
-  const horas = data ? cfg.filter((c) => c.dia_semana === data.getDay()).map((c) => c.hora) : [];
+  const hojeSel = data && agora ? iso(data) === iso(agora) : false;
+  const horaAgora = agora ? `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}` : "";
+  const horas = data ? cfg.filter((c) => c.dia_semana === data.getDay() && (!hojeSel || c.hora > horaAgora)).map((c) => c.hora) : [];
   const sel = servicos.find((s) => s.id === servico);
   const pronto = sel && data && hora && nome.trim() && tel.trim() && !enviando;
 
