@@ -18,18 +18,22 @@ export default function ItensAdmin({ tipo }: { tipo: "roupa" | "produto" }) {
   async function enviar(f: File) {
     const nome = `${tipo}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9.]/g, "_")}`;
     const { error } = await supabase.storage.from("fotos").upload(nome, f);
-    if (error) { setAviso("Erro ao enviar a foto."); return null; }
+    if (error) { setAviso(`Erro ao enviar a foto: ${error.message}`); return null; }
     return supabase.storage.from("fotos").getPublicUrl(nome).data.publicUrl;
   }
   async function criar() {
     if (!n.nome || !n.preco) { setAviso("Preencha nome e preço."); return; }
+    setAviso("Salvando...");
     const foto_url = foto ? await enviar(foto) : null;
-    await supabase.from("itens").insert({ tipo, nome: n.nome, categoria: n.categoria, descricao: n.descricao, modo_uso: n.modo_uso, preco: Number(n.preco), estoque: Number(n.estoque) || 0, foto_url });
-    setN(vazio); setFoto(null); setAviso(""); carregar();
+    if (foto && !foto_url) return;
+    const { error } = await supabase.from("itens").insert({ tipo, nome: n.nome, categoria: n.categoria, descricao: n.descricao, modo_uso: n.modo_uso, preco: Number(String(n.preco).replace(",", ".")), estoque: Number(n.estoque) || 0, foto_url });
+    if (error) { setAviso(`Erro ao salvar: ${error.message}`); return; }
+    setN(vazio); setFoto(null); setAviso("Item adicionado."); carregar();
   }
   async function salvar(i: Item, nova?: File | null) {
     const foto_url = nova ? await enviar(nova) : i.foto_url;
-    await supabase.from("itens").update({ nome: i.nome, categoria: i.categoria, descricao: i.descricao, modo_uso: i.modo_uso, preco: Number(i.preco), estoque: Number(i.estoque), ativo: i.ativo, foto_url }).eq("id", i.id);
+    const { error } = await supabase.from("itens").update({ nome: i.nome, categoria: i.categoria, descricao: i.descricao, modo_uso: i.modo_uso, preco: Number(String(i.preco).replace(",", ".")), estoque: Number(i.estoque), ativo: i.ativo, foto_url }).eq("id", i.id);
+    setAviso(error ? `Erro ao salvar: ${error.message}` : "Alterações salvas.");
     carregar();
   }
   async function apagar(id: string) { if (confirm("Apagar este item?")) { await supabase.from("itens").delete().eq("id", id); carregar(); } }
@@ -47,10 +51,14 @@ export default function ItensAdmin({ tipo }: { tipo: "roupa" | "produto" }) {
         </div>
         <textarea className={inp} placeholder="Descrição" value={n.descricao} onChange={(e) => setN({ ...n, descricao: e.target.value })} />
         {tipo === "produto" && <textarea className={inp} placeholder="Modo de uso" value={n.modo_uso} onChange={(e) => setN({ ...n, modo_uso: e.target.value })} />}
-        <input type="file" accept="image/*" className="text-sm" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />
-        <div className="flex items-center gap-3"><button className={bt} onClick={criar}>Adicionar</button>{aviso && <span className="text-sm text-red-400">{aviso}</span>}</div>
+        <label className={`${bt} inline-block w-fit cursor-pointer`}>
+          {foto ? `Foto: ${foto.name}` : "Escolher foto"}
+          <input type="file" accept="image/*" className="hidden" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />
+        </label>
+        <div className="flex items-center gap-3"><button className={bt} onClick={criar}>Adicionar</button>{aviso && <span className={`text-sm ${aviso.startsWith("Erro") || aviso.startsWith("Preencha") ? "text-red-400" : "text-[#cfc6ad]"}`}>{aviso}</span>}</div>
       </div>
 
+      {aviso && rows.length > 0 && <p className="text-sm text-[#cfc6ad]">{aviso}</p>}
       {rows.map((i) => (
         <div key={i.id} className="grid gap-2 rounded-lg border border-[#d4af37]/25 bg-[#1d1d1d] p-3">
           <div className="flex flex-wrap items-center gap-2">

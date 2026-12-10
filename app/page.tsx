@@ -17,6 +17,7 @@ export default function Home() {
           </Link>
         ))}
       </div>
+      <Link href="/admin" className="mt-16 text-xs text-[#6f6a58] hover:text-[#cfc6ad]">Área do Alexandre</Link>
     </main>
   );
 }
