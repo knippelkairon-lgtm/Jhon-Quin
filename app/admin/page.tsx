@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Topbar from "@/components/Topbar";
 import ItensAdmin from "@/components/ItensAdmin";
+import Dashboard from "@/components/Dashboard";
 import { adm } from "@/lib/adm";
 
 type Servico = { id: string; nome: string; preco: number; duracao: string; ativo: boolean; ordem: number };
@@ -123,7 +124,7 @@ function Horarios() {
 
 export default function Admin() {
   const [logado, setLogado] = useState<boolean | null>(null);
-  const [aba, setAba] = useState<"ag" | "sv" | "hr" | "rp" | "pd">("ag");
+  const [aba, setAba] = useState<"db" | "ag" | "sv" | "hr" | "rp" | "pd">("db");
   useEffect(() => {
     fetch("/api/admin/me").then((r) => r.json()).then((j) => setLogado(!!j.admin)).catch(() => setLogado(false));
     const sair = () => setLogado(false);
@@ -134,11 +135,11 @@ export default function Admin() {
   if (!logado) return <Login onOk={() => setLogado(true)} />;
   const tab = (k: typeof aba, t: string) => <button onClick={() => setAba(k)} className={`chip ${aba === k ? "chip-on" : ""}`}>{t}</button>;
   return (
-    <><Topbar /><main className="wrap pb-24 pt-12">
+    <><Topbar /><main className="wrap pb-24 pt-12" style={aba === "db" ? { maxWidth: 1320 } : undefined}>
       <div className="flex items-center justify-between"><h1 className="title" style={{ fontSize: 40 }}>Painel do <em>Alexandre</em></h1>
         <button className={bt} onClick={async () => { await fetch("/api/admin/logout", { method: "POST" }); setLogado(false); }}>Sair</button></div>
-      <div className="my-5 flex flex-wrap gap-2">{tab("ag", "Agendamentos")}{tab("sv", "Serviços")}{tab("hr", "Horários")}{tab("rp", "Roupas")}{tab("pd", "Produtos")}</div>
-      {aba === "ag" && <Agendamentos />}{aba === "sv" && <Servicos />}{aba === "hr" && <Horarios />}
+      <div className="my-5 flex flex-wrap gap-2">{tab("db", "Dashboard")}{tab("ag", "Agendamentos")}{tab("sv", "Serviços")}{tab("hr", "Horários")}{tab("rp", "Roupas")}{tab("pd", "Produtos")}</div>
+      {aba === "db" && <Dashboard />}{aba === "ag" && <Agendamentos />}{aba === "sv" && <Servicos />}{aba === "hr" && <Horarios />}
       {aba === "rp" && <ItensAdmin tipo="roupa" />}{aba === "pd" && <ItensAdmin tipo="produto" />}
     </main></>
   );
