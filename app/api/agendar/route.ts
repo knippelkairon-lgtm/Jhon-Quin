@@ -24,6 +24,7 @@ export async function POST(req: Request) {
     p_servico: b.servico_id, p_data: b.data, p_hora: b.hora, p_nome: b.nome, p_tel: b.telefone,
   });
   if (error) {
+    console.error("agendar rpc:", error.code, error.message, error.details, error.hint);
     const chave = Object.keys(MSG).find((k) => error.message.includes(k));
     return NextResponse.json({ erro: chave ? MSG[chave] : "Não foi possível agendar. Tente novamente." }, { status: chave ? 409 : 400 });
   }
