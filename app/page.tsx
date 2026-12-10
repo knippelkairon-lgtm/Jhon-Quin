@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { ArtCorte, ArtDefs, ArtProduto, ArtRoupa } from "@/components/Art";
+import HeroVideo from "@/components/HeroVideo";
 
 const Arrow = () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M7 17 17 7M9 7h8v8" /></svg>);
 
 export default function Home() {
   return (
     <main className="hero">
+      <ArtDefs />
+      <HeroVideo />
       <div className="hero-frame">
         <div className="h-glow" />
         <div className="gl gv1" /><div className="gl gv2" /><div className="gl gh" /><div className="gl gtop" />
@@ -31,9 +35,9 @@ export default function Home() {
         <p className="h-copy a d5">Barbearia, moda masculina e produtos para cabelo e barba. Tudo no mesmo lugar, feito para o seu dia a dia e para as ocasiões especiais.</p>
 
         <nav className="h-cats a d5">
-          <Link href="/agendar" className="main"><b>01</b><Arrow /><strong>Agendar corte</strong><small>Escolha o dia e o horário</small></Link>
-          <Link href="/roupas"><b>02</b><Arrow /><strong>Catálogo de roupas</strong><small>Roupas, bonés, calças e perfumes</small></Link>
-          <Link href="/produtos"><b>03</b><Arrow /><strong>Catálogo de produtos</strong><small>Cabelo e barba</small></Link>
+          <Link href="/agendar" className="main"><b>01</b><Arrow /><ArtCorte /><strong>Agendar corte</strong><small>Escolha o dia e o horário</small></Link>
+          <Link href="/roupas"><b>02</b><Arrow /><ArtRoupa /><strong>Catálogo de roupas</strong><small>Roupas, bonés, calças e perfumes</small></Link>
+          <Link href="/produtos"><b>03</b><Arrow /><ArtProduto /><strong>Catálogo de produtos</strong><small>Cabelo e barba</small></Link>
         </nav>
 
         <figure className="h-polaroid" style={{ margin: 0 }}>

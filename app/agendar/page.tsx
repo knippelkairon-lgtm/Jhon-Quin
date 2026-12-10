@@ -57,10 +57,14 @@ export default function Agendar() {
   async function agendar() {
     if (!sel || !data || !hora) return;
     setEnviando(true); setErro(null);
-    const { error } = await supabase.from("agendamentos").insert({ servico_id: sel.id, data: iso(data), hora, nome: nome.trim(), telefone: tel.trim() });
+    try {
+      const r = await fetch("/api/agendar", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ servico_id: sel.id, data: iso(data), hora, nome: nome.trim(), telefone: tel.trim() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setErro(j.erro || "Não foi possível agendar. Tente novamente."); setEnviando(false); if (r.status === 409) setPasso(2); return; }
+      setMsg(`Agendamento confirmado: ${sel.nome}, ${data.toLocaleDateString("pt-BR")} às ${hora}.`);
+    } catch { setErro("Falha de conexão. Tente novamente."); }
     setEnviando(false);
-    if (error) { setErro(error.code === "23505" ? "Esse horário acabou de ser reservado. Escolha outro." : "Não foi possível agendar. Tente novamente."); return; }
-    setMsg(`Agendamento confirmado: ${sel.nome}, ${data.toLocaleDateString("pt-BR")} às ${hora}.`);
   }
 
   const Etapas = () => (
