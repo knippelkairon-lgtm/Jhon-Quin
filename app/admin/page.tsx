@@ -11,17 +11,17 @@ const dias = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const inp = "field !py-2 !text-sm";
 const bt = "ghost";
 
+const ADMIN_EMAIL = "admin@espacojhonquin.app";
 function Login({ onOk }: { onOk: () => void }) {
-  const [email, setEmail] = useState(""); const [senha, setSenha] = useState(""); const [erro, setErro] = useState("");
+  const [senha, setSenha] = useState(""); const [erro, setErro] = useState("");
   async function entrar() {
-    const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
-    if (error) setErro("E-mail ou senha incorretos."); else onOk();
+    const { error } = await supabase.auth.signInWithPassword({ email: ADMIN_EMAIL, password: senha });
+    if (error) setErro("Senha incorreta."); else onOk();
   }
   return (
     <><Topbar /><main className="mx-auto grid max-w-sm gap-3 px-5 py-24">
       <p className="eyebrow">Área restrita</p><h1 className="title" style={{fontSize:40}}>Painel do <em>Alexandre</em></h1>
-      <input className={inp} placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <input className={inp} type="password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} />
+      <input className={inp} type="password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} onKeyDown={(e) => e.key === "Enter" && entrar()} autoFocus />
       <button onClick={entrar} className="pill">Entrar</button>
       {erro && <p className="text-sm text-red-400">{erro}</p>}
     </main></>
