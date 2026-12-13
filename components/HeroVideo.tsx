@@ -22,7 +22,7 @@ export default function HeroVideo() {
     };
     tocar();
     v.addEventListener("loadeddata", tocar);
-    const evs = ["pointerdown", "touchstart", "keydown", "scroll"] as const;
+    const evs = ["pointerdown", "click", "touchstart", "keydown", "wheel", "scroll"] as const;
     const retomar = () => {
       tocar();
       if (!v.paused) evs.forEach((e) => window.removeEventListener(e, retomar));
@@ -37,6 +37,7 @@ export default function HeroVideo() {
   return (
     <div className={`bg-video ${inicio ? "" : "bg-soft"}`} aria-hidden>
       <video ref={ref} autoPlay muted loop playsInline preload="auto" disablePictureInPicture>
+        <source src="/hero-leve.mp4" type="video/mp4" />
         <source src="/hero.mp4" type="video/mp4" />
       </video>
     </div>
