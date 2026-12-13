@@ -2,10 +2,10 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-// Vídeo de fundo do site inteiro, bem fraco. Se /hero.mp4 não existir, nada aparece.
-// Garante mudo + play() por código (alguns navegadores só liberam o autoplay assim) e
-// tenta de novo no primeiro toque/rolagem. Com "menos animações" ligado no sistema,
-// mostra só o primeiro quadro, parado.
+// Vídeo de fundo do site inteiro. Toca SEMPRE, inclusive em computadores com as animações do
+// sistema desligadas (comum em PCs de escritório e máquinas virtuais).
+// Garante mudo + play() por código e tenta de novo a cada toque, clique, tecla ou rolagem.
+// Se /hero-leve.mp4 e /hero.mp4 não existirem, nada aparece.
 export default function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const inicio = usePathname() === "/";
@@ -15,22 +15,22 @@ export default function HeroVideo() {
     if (!v) return;
     v.muted = true;
     v.defaultMuted = true;
-    const reduz = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const tocar = () => {
-      if (reduz.matches) { v.pause(); return; }
-      v.play().catch(() => { /* bloqueado: tenta no próximo toque */ });
-    };
+    const tocar = () => { v.play().catch(() => { /* bloqueado: tenta no próximo toque */ }); };
     tocar();
     v.addEventListener("loadeddata", tocar);
-    const evs = ["pointerdown", "click", "touchstart", "keydown", "wheel", "scroll"] as const;
+    v.addEventListener("canplay", tocar);
+    const evs = ["pointerdown", "click", "touchstart", "keydown", "wheel", "scroll", "visibilitychange"] as const;
     const retomar = () => {
-      tocar();
-      if (!v.paused) evs.forEach((e) => window.removeEventListener(e, retomar));
+      if (v.paused) tocar();
     };
-    evs.forEach((e) => window.addEventListener(e, retomar, { passive: true }));
+    evs.forEach((e) => (e === "visibilitychange" ? document : window).addEventListener(e, retomar, { passive: true }));
+    // se o navegador pausar sozinho (economia de energia), tenta retomar
+    v.addEventListener("pause", retomar);
     return () => {
       v.removeEventListener("loadeddata", tocar);
-      evs.forEach((e) => window.removeEventListener(e, retomar));
+      v.removeEventListener("canplay", tocar);
+      v.removeEventListener("pause", retomar);
+      evs.forEach((e) => (e === "visibilitychange" ? document : window).removeEventListener(e, retomar));
     };
   }, []);
 
