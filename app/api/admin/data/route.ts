@@ -7,7 +7,7 @@ const COLUNAS: Record<string, string[]> = {
   servicos: ["nome", "preco", "duracao", "ativo", "ordem"],
   horarios_config: ["dia_semana", "hora", "ativo"],
   agendamentos: ["status"],
-  itens: ["tipo", "nome", "categoria", "descricao", "modo_uso", "preco", "estoque", "foto_url", "ativo"],
+  itens: ["tipo", "nome", "categoria", "descricao", "modo_uso", "preco", "estoque", "foto_url", "fotos", "intensidade", "ativo"],
 };
 const ACOES_POR_TABELA: Record<string, string[]> = {
   servicos: ["select", "insert", "update", "delete"],
@@ -24,6 +24,10 @@ function limpa(tabela: string, v: Record<string, unknown>) {
     if (!COLUNAS[tabela].includes(k)) continue;
     if (NUM.has(k)) { const n = Number(String(val).replace(",", ".")); if (!Number.isFinite(n) || n < 0) throw new Error(`Valor inválido em ${k}`); out[k] = n; }
     else if (BOOL.has(k)) out[k] = !!val;
+    else if (k === "fotos") {
+      if (!Array.isArray(val) || val.length > 10) throw new Error("fotos inválidas");
+      out[k] = val.map((u) => String(u).slice(0, 500)).filter((u) => /^(https:\/\/|\/)/.test(u));
+    }
     else if (val === null) out[k] = null;
     else out[k] = String(val).slice(0, 2000);
   }
