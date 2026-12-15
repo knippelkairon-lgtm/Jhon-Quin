@@ -39,6 +39,7 @@ export default function Home() {
           <Link href="/produtos"><b>03</b><Go /><IcPerfume /><strong>Catálogo de produtos</strong><small>Cabelo e barba</small></Link>
         </nav>
       </section>
+      <p className="h-priv"><Link href="/privacidade">Política de privacidade</Link></p>
     </main>
   );
 }

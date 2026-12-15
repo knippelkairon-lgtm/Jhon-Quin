@@ -12,7 +12,7 @@ const COLUNAS: Record<string, string[]> = {
 const ACOES_POR_TABELA: Record<string, string[]> = {
   servicos: ["select", "insert", "update", "delete"],
   horarios_config: ["select", "insert", "update", "upsert", "delete"],
-  agendamentos: ["select", "update"],
+  agendamentos: ["select", "update", "anonimizar"],
   itens: ["select", "insert", "update", "delete"],
 };
 const NUM = new Set(["preco", "estoque", "ordem", "dia_semana"]);
@@ -46,6 +46,16 @@ export async function POST(req: Request) {
     if (!COLUNAS[table] || !ACOES_POR_TABELA[table].includes(action)) return NextResponse.json({ erro: "Operação não permitida" }, { status: 400 });
     const sb = db();
 
+    if (action === "anonimizar") {
+      // Apaga nome e telefone (direito de exclusão / retenção). Mantém serviço, data e hora para as estatísticas.
+      let q = sb.from("agendamentos").update({ nome: "Cliente removido", telefone: "00000000000" });
+      if (typeof b.telefone === "string" && /^\d{10,13}$/.test(b.telefone)) q = q.eq("telefone", b.telefone);
+      else if (typeof b.antes_de === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.antes_de)) q = q.lt("data", b.antes_de).neq("telefone", "00000000000");
+      else if (typeof b.id === "string" && /^[0-9a-f-]{36}$/i.test(b.id)) q = q.eq("id", b.id);
+      else return NextResponse.json({ erro: "Informe o cliente ou a data." }, { status: 400 });
+      const { data, error } = await q.select("id");
+      return NextResponse.json({ data: { total: data?.length ?? 0 }, error: error?.message ?? null });
+    }
     if (action === "select") {
       const sel = typeof b.select === "string" && /^[a-z_,*()\s]+$/i.test(b.select) ? b.select : "*";
       let q = sb.from(table).select(sel);

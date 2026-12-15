@@ -41,15 +41,40 @@ function Agendamentos() {
   }, []);
   useEffect(() => { carregar(); }, [carregar]);
   async function cancelar(id: string) { if (confirm("Cancelar este agendamento?")) { await adm({ table: "agendamentos", action: "update", id, values: { status: "cancelado" } }); carregar(); } }
+  const [vendo, setVendo] = useState<string | null>(null);
+  const [aviso, setAviso] = useState("");
+  const mascara = (t: string) => { const d = t.replace(/\D/g, ""); return d.length >= 10 ? `(${d.slice(0, 2)}) •••••-${d.slice(-4)}` : "•••••"; };
+  const removido = (t: string) => t === "00000000000";
+  async function apagarCliente(a: Ag) {
+    if (!confirm(`Apagar nome e telefone de ${a.nome} em TODOS os agendamentos dele? Isso não tem volta.`)) return;
+    const { data, error } = await adm<{ total: number }>({ table: "agendamentos", action: "anonimizar", telefone: a.telefone });
+    setAviso(error ? `Erro: ${error}` : `Dados apagados em ${data?.total ?? 0} agendamento(s).`); setVendo(null); carregar();
+  }
+  async function apagarAntigos() {
+    const d = new Date(); d.setMonth(d.getMonth() - 24);
+    const lim = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    if (!confirm("Apagar nome e telefone dos agendamentos com mais de 24 meses? Isso não tem volta.")) return;
+    const { data, error } = await adm<{ total: number }>({ table: "agendamentos", action: "anonimizar", antes_de: lim });
+    setAviso(error ? `Erro: ${error}` : `Dados apagados em ${data?.total ?? 0} agendamento(s) antigos.`); carregar();
+  }
   const zap = (s: string | null) => !s ? "" : s === "enviado" ? "WhatsApp enviado" : s === "nao_configurado" ? "WhatsApp não configurado" : "WhatsApp com erro";
   return (
     <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-3 text-xs text-[#9c9479]">
+        <span>Telefones aparecem parcialmente. Toque em “ver” para mostrar.</span>
+        <button className={bt} onClick={apagarAntigos}>Apagar dados com mais de 24 meses</button>
+        {aviso && <span className={aviso.startsWith("Erro") ? "text-red-400" : "text-[#cfc6ad]"}>{aviso}</span>}
+      </div>
       {rows.length === 0 && <p className="text-sm text-[#9c9479]">Nenhum agendamento ainda.</p>}
       {rows.map((a) => (
         <div key={a.id} className={`card flex items-center justify-between p-4 text-sm ${a.status === "cancelado" ? "opacity-40" : ""}`}>
-          <span>{a.data.split("-").reverse().join("/")} {a.hora} · {a.nome} · {a.telefone}
+          <span>{a.data.split("-").reverse().join("/")} {a.hora} · {a.nome} · {removido(a.telefone) ? "dados removidos" : vendo === a.id ? a.telefone : mascara(a.telefone)}
+            {!removido(a.telefone) && <button className="ml-2 text-xs text-[#d9b36c] underline underline-offset-4" onClick={() => setVendo(vendo === a.id ? null : a.id)}>{vendo === a.id ? "ocultar" : "ver"}</button>}
             <span className="block text-xs text-[#9c9479]">{a.servicos?.nome} · {a.status}{a.notif_cliente ? ` · ${zap(a.notif_cliente)}` : ""}</span></span>
-          {a.status !== "cancelado" && <button className={bt} onClick={() => cancelar(a.id)}>Cancelar</button>}
+          <span className="flex gap-2">
+            {a.status !== "cancelado" && <button className={bt} onClick={() => cancelar(a.id)}>Cancelar</button>}
+            {!removido(a.telefone) && <button className={bt} onClick={() => apagarCliente(a)}>Apagar dados</button>}
+          </span>
         </div>
       ))}
     </div>

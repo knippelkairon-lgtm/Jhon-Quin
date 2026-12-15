@@ -20,6 +20,8 @@ export default function Agendar() {
   const [hora, setHora] = useState<string | null>(null);
   const [nome, setNome] = useState("");
   const [tel, setTel] = useState("");
+  const [aceito, setAceito] = useState(false);
+  const [salvo, setSalvo] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -29,7 +31,7 @@ export default function Agendar() {
   useEffect(() => {
     try {
       const c = JSON.parse(localStorage.getItem("jq_cliente") || "null");
-      if (c && typeof c.nome === "string" && typeof c.tel === "string") { setNome(c.nome.slice(0, 80)); setTel(c.tel.slice(0, 20)); }
+      if (c && typeof c.nome === "string" && typeof c.tel === "string") { setNome(c.nome.slice(0, 80)); setTel(c.tel.slice(0, 20)); setSalvo(true); }
     } catch {}
   }, []);
 
@@ -66,14 +68,14 @@ export default function Agendar() {
   const cabe = (h: string) => Array.from({ length: blocos(dur) - 1 }, (_, k) => deMin(paraMin(h) + PASSO * (k + 1))).every((x) => horasDoDia.includes(x));
   const horas = horasDoDia.filter((h) => (!hojeSel || h > horaAgora) && cabe(h));
   const ocupado = (h: string) => ocupados.some((o) => paraMin(h) < paraMin(o.hora) + (o.duracao_min ?? PASSO) && paraMin(o.hora) < paraMin(h) + dur);
-  const pronto = sel && data && hora && nome.trim() && tel.trim() && !enviando;
+  const pronto = sel && data && hora && nome.trim() && tel.trim() && aceito && !enviando;
 
   async function agendar() {
     if (!sel || !data || !hora) return;
     setEnviando(true); setErro(null);
     try {
       const r = await fetch("/api/agendar", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ servico_id: sel.id, data: iso(data), hora, nome: nome.trim(), telefone: tel.trim() }) });
+        body: JSON.stringify({ servico_id: sel.id, data: iso(data), hora, nome: nome.trim(), telefone: tel.trim(), aceite: true }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErro(j.erro || "Não foi possível agendar. Tente novamente."); setEnviando(false); if (r.status === 409) setPasso(2); return; }
       try { localStorage.setItem("jq_cliente", JSON.stringify({ nome: nome.trim(), tel: tel.trim() })); } catch {}
@@ -172,6 +174,11 @@ export default function Agendar() {
           <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome e sobrenome" className="field" />
           <input value={tel} onChange={(e) => setTel(e.target.value)} placeholder="(DD) 00000-0000" className="field" />
         </div>
+        <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#cfc6ad]">
+          <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 h-4 w-4 accent-[#d9b36c]" />
+          <span>Concordo que o Espaço Jhon Quin use meu nome e telefone apenas para este agendamento, conforme a <Link href="/privacidade" target="_blank" className="underline decoration-[#d9b36c]/60 underline-offset-4 hover:text-[#f3dca4]">Política de Privacidade</Link>.</span>
+        </label>
+        {salvo && <button type="button" className="mt-3 text-xs text-[#a89f89] underline underline-offset-4 hover:text-[#f3dca4]" onClick={() => { try { localStorage.removeItem("jq_cliente"); } catch {} setNome(""); setTel(""); setSalvo(false); }}>Limpar dados salvos neste aparelho</button>}
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <button disabled={!pronto} onClick={agendar} className="pill">{enviando ? "Agendando..." : "Confirmar agendamento"}</button>
           <button className="ghost" onClick={() => setPasso(2)}>← Voltar</button>

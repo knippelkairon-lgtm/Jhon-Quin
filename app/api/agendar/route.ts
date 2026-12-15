@@ -19,12 +19,14 @@ export async function POST(req: Request) {
   let b: Record<string, string>;
   try { b = await req.json(); } catch { return NextResponse.json({ erro: "Requisição inválida" }, { status: 400 }); }
 
+  if ((b as Record<string, unknown>).aceite !== true) return NextResponse.json({ erro: "É preciso aceitar a Política de Privacidade para agendar." }, { status: 400 });
+
   const sb = db();
   const { data, error } = await sb.rpc("criar_agendamento", {
     p_servico: b.servico_id, p_data: b.data, p_hora: b.hora, p_nome: b.nome, p_tel: b.telefone,
   });
   if (error) {
-    console.error("agendar rpc:", error.code, error.message, error.details, error.hint);
+    console.error("agendar rpc:", error.code, error.message);
     const chave = Object.keys(MSG).find((k) => error.message.includes(k));
     return NextResponse.json({ erro: chave ? MSG[chave] : "Não foi possível agendar. Tente novamente." }, { status: chave ? 409 : 400 });
   }
@@ -36,6 +38,7 @@ export async function POST(req: Request) {
     valor: `R$ ${Number(ag.preco).toFixed(2).replace(".", ",")}`,
   });
   await sb.from("agendamentos").update({ notif_cliente: r.cliente, notif_alexandre: r.alexandre }).eq("id", ag.id);
+  await sb.from("agendamentos").update({ aceite_em: new Date().toISOString() }).eq("id", ag.id); // registro do consentimento (coluna criada em privacidade.sql)
 
   return NextResponse.json({ ok: true, servico: ag.servico });
 }
