@@ -3,6 +3,7 @@ import Link from "next/link";
 import Topbar from "@/components/Topbar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { PASSO, blocos, deMin, duracaoMin, paraMin } from "@/lib/duracao";
 
 type Servico = { id: string; nome: string; preco: number; duracao: string };
 type Cfg = { dia_semana: number; hora: string };
@@ -12,7 +13,8 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 export default function Agendar() {
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [cfg, setCfg] = useState<Cfg[]>([]);
-  const [ocupados, setOcupados] = useState<string[]>([]);
+  const [ocupados, setOcupados] = useState<{ hora: string; duracao_min: number | null }[]>([]);
+  const [pagDias, setPagDias] = useState(0);
   const [servico, setServico] = useState<string | null>(null);
   const [data, setData] = useState<Date | null>(null);
   const [hora, setHora] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export default function Agendar() {
   useEffect(() => {
     const out: Date[] = [];
     const base = new Date();
-    for (let i = 0; out.length < 12 && i <= 60; i++) {
+    for (let i = 0; i <= 60; i++) {
       const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
       if (cfg.some((c) => c.dia_semana === d.getDay())) out.push(d);
     }
@@ -45,13 +47,18 @@ export default function Agendar() {
   useEffect(() => {
     setHora(null);
     if (!data) return;
-    supabase.rpc("horarios_ocupados", { d: iso(data) }).then(({ data: r }) => setOcupados(((r as { hora: string }[]) ?? []).map((x) => x.hora)));
+    supabase.rpc("horarios_ocupados", { d: iso(data) }).then(({ data: r }) => setOcupados((r as { hora: string; duracao_min: number | null }[]) ?? []));
   }, [data]);
 
   const hojeSel = data && agora ? iso(data) === iso(agora) : false;
   const horaAgora = agora ? `${String(agora.getHours()).padStart(2, "0")}:${String(agora.getMinutes()).padStart(2, "0")}` : "";
-  const horas = data ? cfg.filter((c) => c.dia_semana === data.getDay() && (!hojeSel || c.hora > horaAgora)).map((c) => c.hora) : [];
   const sel = servicos.find((s) => s.id === servico);
+  const dur = duracaoMin(sel?.duracao);
+  const horasDoDia = data ? cfg.filter((c) => c.dia_semana === data.getDay()).map((c) => c.hora) : [];
+  // o serviço precisa de N horários seguidos na grade (não pode invadir a pausa nem passar do fechamento)
+  const cabe = (h: string) => Array.from({ length: blocos(dur) - 1 }, (_, k) => deMin(paraMin(h) + PASSO * (k + 1))).every((x) => horasDoDia.includes(x));
+  const horas = horasDoDia.filter((h) => (!hojeSel || h > horaAgora) && cabe(h));
+  const ocupado = (h: string) => ocupados.some((o) => paraMin(h) < paraMin(o.hora) + (o.duracao_min ?? PASSO) && paraMin(o.hora) < paraMin(h) + dur);
   const pronto = sel && data && hora && nome.trim() && tel.trim() && !enviando;
 
   async function agendar() {
@@ -120,18 +127,30 @@ export default function Agendar() {
         <h1 className="title">Quando <em>você pode?</em></h1>
         <div className="mt-8"><Resumo /></div>
         <p className="eyebrow mb-4">Dia</p>
-        <div className="flex flex-wrap gap-2">
-          {dias.map((d) => (
-            <button key={iso(d)} onClick={() => setData(d)} className={`chip ${data && iso(data) === iso(d) ? "chip-on" : ""}`}>
-              {nomesDia[d.getDay()]} {String(d.getDate()).padStart(2, "0")}/{String(d.getMonth() + 1).padStart(2, "0")}
-            </button>
-          ))}
-        </div>
+        {(() => {
+          const POR_PAG = 12;
+          const total = Math.max(1, Math.ceil(dias.length / POR_PAG));
+          const pag = Math.min(pagDias, total - 1);
+          const seta = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-[var(--glass)] text-lg text-[var(--ink)] transition hover:border-[var(--gold)] disabled:cursor-not-allowed disabled:opacity-30";
+          return (
+            <div className="flex items-start gap-2">
+              <button aria-label="Datas anteriores" disabled={pag === 0} onClick={() => setPagDias(pag - 1)} className={seta}>‹</button>
+              <div className="flex flex-1 flex-wrap gap-2">
+                {dias.slice(pag * POR_PAG, (pag + 1) * POR_PAG).map((d) => (
+                  <button key={iso(d)} onClick={() => setData(d)} className={`chip ${data && iso(data) === iso(d) ? "chip-on" : ""}`}>
+                    {nomesDia[d.getDay()]} {String(d.getDate()).padStart(2, "0")}/{String(d.getMonth() + 1).padStart(2, "0")}
+                  </button>
+                ))}
+              </div>
+              <button aria-label="Mais datas" disabled={pag >= total - 1} onClick={() => setPagDias(pag + 1)} className={seta}>›</button>
+            </div>
+          );
+        })()}
         {data && (<>
           <p className="eyebrow mb-4 mt-10">Horário</p>
           <div className="flex flex-wrap gap-2">
             {horas.length === 0 && <p className="text-sm text-[#a89f89]">Sem horários livres neste dia.</p>}
-            {horas.map((h) => { const off = ocupados.includes(h); return (
+            {horas.map((h) => { const off = ocupado(h); return (
               <button key={h} disabled={off} onClick={() => { setHora(h); setPasso(3); }} className={`chip ${hora === h ? "chip-on" : ""} ${off ? "chip-off" : ""}`}>{h}</button>); })}
           </div>
         </>)}
