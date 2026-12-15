@@ -25,6 +25,13 @@ export default function Agendar() {
   const [enviando, setEnviando] = useState(false);
   const [passo, setPasso] = useState<1 | 2 | 3>(1);
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [passo]);
+  // lembra nome e telefone deste aparelho (só no navegador do cliente)
+  useEffect(() => {
+    try {
+      const c = JSON.parse(localStorage.getItem("jq_cliente") || "null");
+      if (c && typeof c.nome === "string" && typeof c.tel === "string") { setNome(c.nome.slice(0, 80)); setTel(c.tel.slice(0, 20)); }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     supabase.from("servicos").select("id,nome,preco,duracao").eq("ativo", true).order("ordem").then(({ data }) => setServicos((data as Servico[]) ?? []));
@@ -69,6 +76,7 @@ export default function Agendar() {
         body: JSON.stringify({ servico_id: sel.id, data: iso(data), hora, nome: nome.trim(), telefone: tel.trim() }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setErro(j.erro || "Não foi possível agendar. Tente novamente."); setEnviando(false); if (r.status === 409) setPasso(2); return; }
+      try { localStorage.setItem("jq_cliente", JSON.stringify({ nome: nome.trim(), tel: tel.trim() })); } catch {}
       setMsg(`Agendamento confirmado: ${sel.nome}, ${data.toLocaleDateString("pt-BR")} às ${hora}.`);
     } catch { setErro("Falha de conexão. Tente novamente."); }
     setEnviando(false);
