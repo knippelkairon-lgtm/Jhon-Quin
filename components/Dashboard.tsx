@@ -413,7 +413,7 @@ export function DashboardView({ ag, cfg, hoje }: { ag: AgRow[]; cfg: CfgRow[]; h
       <h2 className="dv-h">Clientes e comportamento</h2>
       <div className="dg">
         <Cartao cls="s6" titulo="Melhores clientes" sub="Por número de visitas no período">
-          <Ranking vazio="Sem dados neste período" rows={[...c.clientesP].sort((a, b) => b.n - a.n || b.r - a.r).slice(0, 6).map((x) => ({ label: x.nome, v: x.n, txt: `${x.n}× · ${brl(x.r)}`, tip: `${x.nome} (${x.tel})` }))} />
+          <Ranking vazio="Sem dados neste período" rows={[...c.clientesP].sort((a, b) => b.n - a.n || b.r - a.r).slice(0, 6).map((x) => ({ label: x.nome, v: x.n, txt: `${x.n}× · ${brl(x.r)}`, tip: x.nome }))} />
         </Cartao>
         <Cartao cls="s6" titulo="Confirmados e cancelados">
           <Segmentos vazio="Sem dados neste período" partes={[{ name: "Confirmados", v: c.todosP.length - c.canc, color: GOLD }, { name: "Cancelados", v: c.canc, color: GRAY }]} />
