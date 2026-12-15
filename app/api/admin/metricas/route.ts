@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     for (let p = 0; p < 20; p++) {
       const { data, error } = await sb
         .from("agendamentos")
-        .select("data,hora,nome,telefone,status,criado_em,notif_cliente,notif_alexandre,servicos(nome,preco)")
+        .select("data,hora,nome,telefone,status,criado_em,notif_cliente,notif_alexandre,notif_lembrete,servicos(nome,preco)")
         .gte("data", ini)
         .order("data", { ascending: true })
         .order("hora", { ascending: true })

@@ -7,7 +7,7 @@ import { adm } from "@/lib/adm";
 
 type Servico = { id: string; nome: string; preco: number; duracao: string; ativo: boolean; ordem: number };
 type Cfg = { id: string; dia_semana: number; hora: string; ativo: boolean };
-type Ag = { id: string; data: string; hora: string; nome: string; telefone: string; status: string; notif_cliente: string | null; notif_alexandre: string | null; servicos: { nome: string } | null };
+type Ag = { id: string; data: string; hora: string; nome: string; telefone: string; status: string; notif_cliente: string | null; notif_alexandre: string | null; notif_lembrete: string | null; servicos: { nome: string } | null };
 const dias = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const inp = "field !py-2 !text-sm";
 const bt = "ghost";
@@ -36,7 +36,7 @@ function Login({ onOk }: { onOk: () => void }) {
 function Agendamentos() {
   const [rows, setRows] = useState<Ag[]>([]);
   const carregar = useCallback(async () => {
-    const { data } = await adm<Ag[]>({ table: "agendamentos", action: "select", select: "id,data,hora,nome,telefone,status,notif_cliente,notif_alexandre,servicos(nome)", order: [{ col: "data" }, { col: "hora" }] });
+    const { data } = await adm<Ag[]>({ table: "agendamentos", action: "select", select: "id,data,hora,nome,telefone,status,notif_cliente,notif_alexandre,notif_lembrete,servicos(nome)", order: [{ col: "data" }, { col: "hora" }] });
     setRows(data ?? []);
   }, []);
   useEffect(() => { carregar(); }, [carregar]);
@@ -57,7 +57,7 @@ function Agendamentos() {
     const { data, error } = await adm<{ total: number }>({ table: "agendamentos", action: "anonimizar", antes_de: lim });
     setAviso(error ? `Erro: ${error}` : `Dados apagados em ${data?.total ?? 0} agendamento(s) antigos.`); carregar();
   }
-  const zap = (s: string | null) => !s ? "" : s === "enviado" ? "WhatsApp enviado" : s === "nao_configurado" ? "WhatsApp não configurado" : "WhatsApp com erro";
+  const zap = (s: string | null) => !s ? "" : s === "enviado" ? "lembrete enviado" : s === "dispensado" ? "sem lembrete (marcado em cima da hora)" : "lembrete com erro";
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-3 text-xs text-[#9c9479]">
@@ -70,7 +70,7 @@ function Agendamentos() {
         <div key={a.id} className={`card flex items-center justify-between p-4 text-sm ${a.status === "cancelado" ? "opacity-40" : ""}`}>
           <span>{a.data.split("-").reverse().join("/")} {a.hora} · {a.nome} · {removido(a.telefone) ? "dados removidos" : vendo === a.id ? a.telefone : mascara(a.telefone)}
             {!removido(a.telefone) && <button className="ml-2 text-xs text-[#d9b36c] underline underline-offset-4" onClick={() => setVendo(vendo === a.id ? null : a.id)}>{vendo === a.id ? "ocultar" : "ver"}</button>}
-            <span className="block text-xs text-[#9c9479]">{a.servicos?.nome} · {a.status}{a.notif_cliente ? ` · ${zap(a.notif_cliente)}` : ""}</span></span>
+            <span className="block text-xs text-[#9c9479]">{a.servicos?.nome} · {a.status}{a.notif_lembrete ? ` · ${zap(a.notif_lembrete)}` : ""}</span></span>
           <span className="flex gap-2">
             {a.status !== "cancelado" && <button className={bt} onClick={() => cancelar(a.id)}>Cancelar</button>}
             {!removido(a.telefone) && <button className={bt} onClick={() => apagarCliente(a)}>Apagar dados</button>}
