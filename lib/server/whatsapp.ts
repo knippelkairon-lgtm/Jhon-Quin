@@ -34,17 +34,27 @@ async function enviarTemplate(para: string, template: string, params: string[]) 
   }
 }
 
+// Lembrete enviado 1 hora antes. Um modelo aprovado por período do dia, para manter o texto original ("Boa tarde ...").
+export const MODELOS_LEMBRETE = ["lembrete_bom_dia", "lembrete_boa_tarde", "lembrete_boa_noite"] as const;
+export function modeloLembrete(horaEnvio: number) { return MODELOS_LEMBRETE[horaEnvio < 12 ? 0 : horaEnvio < 18 ? 1 : 2]; }
+export async function enviarLembrete(telefone: string, nome: string, hora: string, horaEnvio: number) {
+  await enviarTemplate(normalizaTelefone(telefone), modeloLembrete(horaEnvio), [nome, hora]);
+}
+
 export type DadosAgendamento = { nome: string; telefone: string; data: string; hora: string; servico: string; valor: string };
 
 export async function notificar(d: DadosAgendamento) {
   const out = { cliente: "nao_configurado", alexandre: "nao_configurado" };
   if (!whatsappConfigurado()) return out;
 
-  try {
-    await enviarTemplate(normalizaTelefone(d.telefone), process.env.WHATSAPP_TEMPLATE_CLIENTE || "agendamento_confirmado",
-      [d.data, d.hora, d.servico, "Alexandre Barbearia", d.valor]);
-    out.cliente = "enviado";
-  } catch (e) { out.cliente = `erro: ${(e as Error).message}`.slice(0, 200); }
+  // A confirmação imediata ao cliente é opcional (desligada por padrão): o aviso principal é o lembrete 1h antes.
+  if (process.env.WHATSAPP_CONFIRMAR_CLIENTE === "1") {
+    try {
+      await enviarTemplate(normalizaTelefone(d.telefone), process.env.WHATSAPP_TEMPLATE_CLIENTE || "agendamento_confirmado",
+        [d.data, d.hora, d.servico, "Alexandre Barbearia", d.valor]);
+      out.cliente = "enviado";
+    } catch (e) { out.cliente = `erro: ${(e as Error).message}`.slice(0, 200); }
+  }
 
   const alex = process.env.ALEXANDRE_WHATSAPP;
   if (alex) {
