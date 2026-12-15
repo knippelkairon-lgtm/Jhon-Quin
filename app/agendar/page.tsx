@@ -174,8 +174,8 @@ export default function Agendar() {
           <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome e sobrenome" className="field" />
           <input value={tel} onChange={(e) => setTel(e.target.value)} placeholder="(DD) 00000-0000" className="field" />
         </div>
-        <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[#cfc6ad]">
-          <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1 h-4 w-4 accent-[#d9b36c]" />
+        <label className="mt-5 flex cursor-pointer items-center gap-4 rounded-2xl border border-[var(--line)] bg-[var(--glass)] p-4 text-sm leading-relaxed text-[#cfc6ad] transition has-[:checked]:border-[#d9b36c]">
+          <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="chk" />
           <span>Concordo que o Espaço Jhon Quin use meu nome e telefone apenas para este agendamento, conforme a <Link href="/privacidade" target="_blank" className="underline decoration-[#d9b36c]/60 underline-offset-4 hover:text-[#f3dca4]">Política de Privacidade</Link>.</span>
         </label>
         {salvo && <button type="button" className="mt-3 text-xs text-[#a89f89] underline underline-offset-4 hover:text-[#f3dca4]" onClick={() => { try { localStorage.removeItem("jq_cliente"); } catch {} setNome(""); setTel(""); setSalvo(false); }}>Limpar dados salvos neste aparelho</button>}
