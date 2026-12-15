@@ -100,19 +100,24 @@ function Horarios() {
   const carregar = useCallback(async () => { const { data } = await adm<Cfg[]>({ table: "horarios_config", action: "select", order: [{ col: "hora" }] }); setRows(data ?? []); }, []);
   useEffect(() => { carregar(); }, [carregar]);
   async function alternar(c: Cfg) { await adm({ table: "horarios_config", action: "update", id: c.id, values: { ativo: !c.ativo } }); carregar(); }
+  async function remover(c: Cfg) { if (confirm(`Remover o horário ${c.hora}?`)) { await adm({ table: "horarios_config", action: "delete", id: c.id }); carregar(); } }
   async function add(d: number) {
     if (!/^\d{2}:\d{2}$/.test(novo)) return;
     await adm({ table: "horarios_config", action: "upsert", values: { dia_semana: d, hora: novo, ativo: true } }); carregar();
   }
   return (
     <div className="grid gap-4">
+      <p className="text-xs text-[#9c9479]">Toque no horário para ativar/desativar. O × remove. Serviços longos (ex.: 1h30) usam horários seguidos de 45 em 45 min.</p>
       <input className={`${inp} w-48`} placeholder="Novo horário (HH:MM)" value={novo} onChange={(e) => setNovo(e.target.value)} />
       {dias.map((nome, d) => (
         <div key={d}>
           <div className="mb-1 flex items-center gap-2 text-sm text-[#cfc6ad]">{nome}<button className={bt} onClick={() => add(d)}>+ adicionar {novo || "horário"}</button></div>
           <div className="flex flex-wrap gap-2">
             {rows.filter((r) => r.dia_semana === d).map((c) => (
-              <button key={c.id} onClick={() => alternar(c)} className={`chip !px-3 !py-1 !text-sm ${c.ativo ? "chip-on" : "chip-off"}`}>{c.hora}</button>
+              <span key={c.id} className="inline-flex items-center gap-1">
+                <button onClick={() => alternar(c)} className={`chip !px-3 !py-1 !text-sm ${c.ativo ? "chip-on" : "chip-off"}`}>{c.hora}</button>
+                <button aria-label={`Remover ${c.hora}`} onClick={() => remover(c)} className="text-xs text-[#9c9479] hover:text-red-400">×</button>
+              </span>
             ))}
             {rows.filter((r) => r.dia_semana === d).length === 0 && <span className="text-xs text-[#9c9479]">fechado</span>}
           </div>
