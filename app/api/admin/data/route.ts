@@ -7,7 +7,7 @@ const COLUNAS: Record<string, string[]> = {
   servicos: ["nome", "preco", "duracao", "ativo", "ordem"],
   horarios_config: ["dia_semana", "hora", "ativo"],
   agendamentos: ["status"],
-  itens: ["tipo", "nome", "categoria", "descricao", "modo_uso", "preco", "estoque", "foto_url", "fotos", "intensidade", "ativo"],
+  itens: ["tipo", "nome", "categoria", "descricao", "modo_uso", "preco", "estoque", "foto_url", "fotos", "intensidade", "tamanho", "cor", "ativo"],
 };
 const ACOES_POR_TABELA: Record<string, string[]> = {
   servicos: ["select", "insert", "update", "delete"],

@@ -3,6 +3,10 @@ import { IcCamisa, IcPerfume, IcTesoura } from "@/components/Art";
 
 const Go = () => (<svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M7 17 17 7M9 7h8v8" /></svg>);
 
+const ENDERECO = "R. Governador Valadares, 92";
+const HORARIO = "Segunda a sábado";
+const INSTAGRAMS = ["jhon_.quin", "alexandre_barbearia"];
+
 export default function Home() {
   return (
     <main className="hero">
@@ -12,7 +16,6 @@ export default function Home() {
           <nav className="h-links">
             <Link href="/agendar">Agendar</Link><Link href="/roupas">Roupas</Link><Link href="/produtos">Produtos</Link>
           </nav>
-          <Link href="/admin" className="round" aria-label="Área do Alexandre"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg></Link>
         </div>
       </header>
 
@@ -39,7 +42,25 @@ export default function Home() {
           <Link href="/produtos"><b>03</b><Go /><IcPerfume /><strong>Catálogo de produtos</strong><small>Cabelo e barba</small></Link>
         </nav>
       </section>
-      <p className="h-priv"><Link href="/privacidade">Política de privacidade</Link></p>
+      <footer className="h-foot">
+        <div className="h-foot-in">
+          <div className="h-foot-col">
+            <span className="h-foot-b">Espaço Jhon Quin</span>
+            <span>{ENDERECO}</span>
+            <span>{HORARIO}</span>
+          </div>
+          <div className="h-foot-col">
+            {process.env.NEXT_PUBLIC_WHATSAPP && <a href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+            {INSTAGRAMS.map((ig) => (
+              <a key={ig} href={`https://instagram.com/${ig}`} target="_blank" rel="noreferrer">Instagram @{ig}</a>
+            ))}
+          </div>
+          <div className="h-foot-links">
+            <Link href="/privacidade">Política de privacidade</Link>
+            <Link href="/admin">Área do Alexandre</Link>
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }

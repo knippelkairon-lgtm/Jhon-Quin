@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 import HeroVideo from "@/components/HeroVideo";
 import SetasNav from "@/components/SetasNav";
+const DESCRICAO = "Barbearia, moda masculina e produtos para cabelo e barba.";
 export const metadata: Metadata = {
+  metadataBase: new URL("https://jhon-quin.vercel.app"),
   title: "Espaço Jhon Quin",
-  description: "Barbearia, moda masculina e produtos para cabelo e barba.",
+  description: DESCRICAO,
+  openGraph: { title: "Espaço Jhon Quin", description: DESCRICAO, images: [{ url: "/og.png", width: 1200, height: 630 }], locale: "pt_BR", type: "website" },
+  twitter: { card: "summary_large_image", title: "Espaço Jhon Quin", description: DESCRICAO, images: ["/og.png"] },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -12,7 +12,7 @@ export default function Privacidade() {
     <><Topbar /><main className="wrap pb-24 pt-14">
       <p className="eyebrow">Transparência</p>
       <h1 className="title mt-3">Política de <em>privacidade</em></h1>
-      <p className="mt-5 max-w-2xl text-[#a89f89]">Seus dados são seus. Coletamos o mínimo necessário para agendar o seu horário, guardamos com cuidado e apagamos quando não precisamos mais. Atualizada em 15/12/2026.</p>
+      <p className="mt-5 max-w-2xl text-[#c7bfa6]">Seus dados são seus. Coletamos o mínimo necessário para agendar o seu horário, guardamos com cuidado e apagamos quando não precisamos mais. Atualizada em 15/12/2026.</p>
 
       <S t="Quem cuida dos seus dados">
         <p>O Espaço Jhon Quin, de Alexandre Batista, é o responsável pelos dados coletados neste site, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).</p>

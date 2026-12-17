@@ -98,7 +98,7 @@ export default function Agendar() {
   const Resumo = () => sel ? (
     <div className="card mb-8 flex items-center justify-between gap-4 p-4">
       <div><p className="text-[15px] font-normal">{sel.nome}</p>
-        <p className="mt-1 text-xs text-[#a89f89]">{sel.duracao}{data && ` · ${data.toLocaleDateString("pt-BR")}`}{hora && ` às ${hora}`}</p></div>
+        <p className="mt-1 text-xs text-[#c7bfa6]">{sel.duracao}{data && ` · ${data.toLocaleDateString("pt-BR")}`}{hora && ` às ${hora}`}</p></div>
       <div className="flex items-center gap-4"><span className="serif text-xl text-[#f3dca4]">R$ {Number(sel.preco).toFixed(2).replace(".", ",")}</span>
         <button className="ghost" onClick={() => { setPasso(1); setHora(null); }}>Trocar</button></div>
     </div>
@@ -108,7 +108,7 @@ export default function Agendar() {
     <><Topbar /><main className="wrap py-28 text-center">
       <p className="serif text-[#d9b36c] text-2xl">✦</p>
       <h1 className="title mt-4">Tudo <em>certo</em></h1>
-      <p className="mx-auto mt-5 max-w-md text-[#a89f89]">{msg}</p>
+      <p className="mx-auto mt-5 max-w-md text-[#c7bfa6]">{msg}</p>
       <Link href="/" className="pill mt-10">Voltar ao início</Link>
     </main></>
   );
@@ -125,7 +125,7 @@ export default function Agendar() {
             <button key={s.id} onClick={() => { setServico(s.id); setData(null); setHora(null); setPasso(2); }} className="card p-5 text-left">
               <span className="block text-[15px] font-normal leading-snug">{s.nome}</span>
               <span className="mt-3 flex items-end justify-between">
-                <span className="text-xs text-[#a89f89]">{s.duracao}</span>
+                <span className="text-xs text-[#c7bfa6]">{s.duracao}</span>
                 <span className="serif text-xl text-[#f3dca4]">R$ {Number(s.preco).toFixed(2).replace(".", ",")}</span>
               </span>
             </button>
@@ -159,7 +159,7 @@ export default function Agendar() {
         {data && (<>
           <p className="eyebrow mb-4 mt-10">Horário</p>
           <div className="flex flex-wrap gap-2">
-            {horas.length === 0 && <p className="text-sm text-[#a89f89]">Sem horários livres neste dia.</p>}
+            {horas.length === 0 && <p className="text-sm text-[#c7bfa6]">Sem horários livres neste dia.</p>}
             {horas.map((h) => { const off = ocupado(h); return (
               <button key={h} disabled={off} onClick={() => { setHora(h); setPasso(3); }} className={`chip ${hora === h ? "chip-on" : ""} ${off ? "chip-off" : ""}`}>{h}</button>); })}
           </div>
@@ -178,7 +178,7 @@ export default function Agendar() {
           <input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="chk" />
           <span>Concordo que o Espaço Jhon Quin use meu nome e telefone apenas para este agendamento, conforme a <Link href="/privacidade" target="_blank" className="underline decoration-[#d9b36c]/60 underline-offset-4 hover:text-[#f3dca4]">Política de Privacidade</Link>.</span>
         </label>
-        {salvo && <button type="button" className="mt-3 text-xs text-[#a89f89] underline underline-offset-4 hover:text-[#f3dca4]" onClick={() => { try { localStorage.removeItem("jq_cliente"); } catch {} setNome(""); setTel(""); setSalvo(false); }}>Limpar dados salvos neste aparelho</button>}
+        {salvo && <button type="button" className="mt-3 text-xs text-[#c7bfa6] underline underline-offset-4 hover:text-[#f3dca4]" onClick={() => { try { localStorage.removeItem("jq_cliente"); } catch {} setNome(""); setTel(""); setSalvo(false); }}>Limpar dados salvos neste aparelho</button>}
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <button disabled={!pronto} onClick={agendar} className="pill">{enviando ? "Agendando..." : "Confirmar agendamento"}</button>
           <button className="ghost" onClick={() => setPasso(2)}>← Voltar</button>
