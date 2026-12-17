@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 /* ───────── tipos ───────── */
 export type AgRow = {
   data: string; hora: string; nome: string; telefone: string; status: string; criado_em: string;
-  notif_cliente: string | null; notif_alexandre: string | null;
+  notif_cliente: string | null; notif_alexandre: string | null; notif_lembrete?: string | null;
   servicos: { nome: string; preco: number } | { nome: string; preco: number }[] | null;
 };
 export type CfgRow = { dia_semana: number; hora: string; ativo: boolean };
@@ -290,7 +290,7 @@ export function DashboardView({ ag, cfg, hoje }: { ag: AgRow[]; cfg: CfgRow[]; h
     }
 
     // mensagens
-    const zap = (f: "notif_cliente" | "notif_alexandre") => {
+    const zap = (f: "notif_cliente" | "notif_alexandre" | "notif_lembrete") => {
       let ok = 0, nc = 0, er = 0;
       for (const a of confP) { const s = a[f]; if (s === "enviado") ok++; else if (!s || s === "nao_configurado") nc++; else er++; }
       return { ok, nc, er };
@@ -310,7 +310,7 @@ export function DashboardView({ ag, cfg, hoje }: { ag: AgRow[]; cfg: CfgRow[]; h
     const receita = confP.reduce((s, a) => s + preco(a), 0), receitaA = confA.reduce((s, a) => s + preco(a), 0);
     return {
       confP, confA, todosP, chaves, rotulo, sufixo, cnt, rev, novos, ret, sem, horas, calor, porHora, servicos, clientesP, recorrentes,
-      novosClientes, clA, quando, ante, zapC: zap("notif_cliente"), zapA: zap("notif_alexandre"), ocup, ocup7, futuros,
+      novosClientes, clA, quando, ante, zapC: zap("notif_lembrete"), zapA: zap("notif_alexandre"), ocup, ocup7, futuros,
       receita, receitaA, hojeN: conf.filter((a) => a.data === hoje).length, prox7n: conf.filter((a) => a.data > hoje && a.data <= add(hoje, 7)).length,
       canc: todosP.filter((a) => a.status === "cancelado").length, totalHist: conf.length,
     };
@@ -428,8 +428,8 @@ export function DashboardView({ ag, cfg, hoje }: { ag: AgRow[]; cfg: CfgRow[]; h
 
       <h2 className="dv-h">Mensagens de WhatsApp</h2>
       <div className="dg">
-        <Cartao cls="s6" titulo="Confirmação para o cliente">
-          <Segmentos vazio="Sem dados neste período" partes={[{ name: "Enviadas", v: c.zapC.ok, color: GOOD }, { name: "Com erro", v: c.zapC.er, color: CRIT }, { name: "Não enviadas (WhatsApp não configurado)", v: c.zapC.nc, color: GRAY }]} />
+        <Cartao cls="s6" titulo="Lembrete 1 hora antes (cliente)">
+          <Segmentos vazio="Sem dados neste período" partes={[{ name: "Enviadas", v: c.zapC.ok, color: GOOD }, { name: "Com erro", v: c.zapC.er, color: CRIT }, { name: "Não enviados", v: c.zapC.nc, color: GRAY }]} />
         </Cartao>
         <Cartao cls="s6" titulo="Aviso para o Alexandre">
           <Segmentos vazio="Sem dados neste período" partes={[{ name: "Enviadas", v: c.zapA.ok, color: GOOD }, { name: "Com erro", v: c.zapA.er, color: CRIT }, { name: "Não enviadas (WhatsApp não configurado)", v: c.zapA.nc, color: GRAY }]} />
