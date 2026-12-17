@@ -3,9 +3,9 @@ import { IcCamisa, IcPerfume, IcTesoura } from "@/components/Art";
 
 const Go = () => (<svg className="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M7 17 17 7M9 7h8v8" /></svg>);
 
-const ENDERECO = "ENDERECO_AQUI";
+const ENDERECO = "R. Governador Valadares, 92";
 const HORARIO = "Segunda a sábado";
-const INSTAGRAM = "INSTAGRAM_AQUI";
+const INSTAGRAMS = ["jhon_.quin", "alexandre_barbearia"];
 
 export default function Home() {
   return (
@@ -51,7 +51,9 @@ export default function Home() {
           </div>
           <div className="h-foot-col">
             {process.env.NEXT_PUBLIC_WHATSAPP && <a href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP}`} target="_blank" rel="noreferrer">WhatsApp</a>}
-            {INSTAGRAM && <a href={`https://instagram.com/${INSTAGRAM.replace("@", "")}`} target="_blank" rel="noreferrer">Instagram {INSTAGRAM}</a>}
+            {INSTAGRAMS.map((ig) => (
+              <a key={ig} href={`https://instagram.com/${ig}`} target="_blank" rel="noreferrer">Instagram @{ig}</a>
+            ))}
           </div>
           <div className="h-foot-links">
             <Link href="/privacidade">Política de privacidade</Link>
